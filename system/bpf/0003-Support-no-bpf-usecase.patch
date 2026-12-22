@@ -1,27 +1,26 @@
-From c70d4281ee075ee250d3b8016d1fe6252cc3e6f0 Mon Sep 17 00:00:00 2001
+From da8d3e4b2cf5a69b1f1d698e31175fcfb1b7c2f9 Mon Sep 17 00:00:00 2001
 From: Pierre-Hugues Husson <phh@phh.me>
 Date: Wed, 13 Oct 2021 10:56:52 -0400
-Subject: [PATCH 3/4] Support no-bpf usecase
+Subject: [PATCH] Support no-bpf usecase
 
 Change-Id: I75a427a2a41aa4ab1104ad88a891bef0dc2d9c91
+
+[android-17.0.0_r2: do not return early, init now blocks on bpf.progs_loaded]
 ---
  loader/Loader.cpp | 3 +--
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/loader/Loader.cpp b/loader/Loader.cpp
-index cde6447..6303d30 100644
+index 36a3aa93ddba865fcde6dc59c450bd7562dd5637..5b3d519f5367f39bc9fc50479fc3943e224e1430 100644
 --- a/loader/Loader.cpp
 +++ b/loader/Loader.cpp
-@@ -689,8 +689,7 @@ void vendorBpfLoader() {
+@@ -427,8 +427,7 @@ void vendorBpfLoader() {
          ALOGE("If this triggers randomly, you might be hitting some memory allocation "
                "problems or startup script race.");
          ALOGE("--- DO NOT EXPECT SYSTEM TO BOOT SUCCESSFULLY ---");
 -        sleep(20);
 -        exit(121);
-+        return;
++        // Fall through: 'netbpfload done' must still run to set bpf.progs_loaded.
      }
  
      const char* args[] = {"/apex/com.android.tethering/bin/netbpfload", "done", NULL};
--- 
-2.46.0
-

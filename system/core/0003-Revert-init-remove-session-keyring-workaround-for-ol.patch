@@ -1,4 +1,4 @@
-From d6c0ec9dd0b26923f0679e8cfa1ea7f89f980015 Mon Sep 17 00:00:00 2001
+From 555781a5a56d66a5fcacaf9abc9728a5b3b58727 Mon Sep 17 00:00:00 2001
 From: Michael Bestas <mikeioannina@gmail.com>
 Date: Fri, 14 Jun 2024 18:50:46 +0300
 Subject: [PATCH] Revert "init: remove session keyring workaround for old
@@ -19,22 +19,22 @@ Change-Id: I695f04514f4334c77636120d94990b0b6eaa11a3
  6 files changed, 28 insertions(+)
 
 diff --git a/init/Android.bp b/init/Android.bp
-index 585c9f05d136..52651e298c0e 100644
+index 4906fa32fc3cae8f574479cabe406839d06dce2d..27e297ea70ef48f4000baf1c7ca1637f31776acb 100644
 --- a/init/Android.bp
 +++ b/init/Android.bp
-@@ -199,6 +199,7 @@ libinit_cc_defaults {
+@@ -203,6 +203,7 @@ libinit_cc_defaults {
+         "libext4_utils",
          "libfs_mgr",
          "libgsi",
-         "libhidl-gen-utils",
 +        "libkeyutils",
          "liblog",
          "liblogwrap",
          "liblp",
 diff --git a/init/builtins.cpp b/init/builtins.cpp
-index 606ea8c0aacf..a95a4a315b64 100644
+index e2ae68343e584e4268464dc9796ca0bf4ea93835..a0c79c25ff17609da8f8fb949eb418023b65f118 100644
 --- a/init/builtins.cpp
 +++ b/init/builtins.cpp
-@@ -592,6 +592,9 @@ static Result<void> queue_fs_event(int code) {
+@@ -623,6 +623,9 @@ static Result<void> queue_fs_event(int code) {
      } else if (code == FS_MGR_MNTALL_DEV_FILE_ENCRYPTED ||
                 code == FS_MGR_MNTALL_DEV_IS_METADATA_ENCRYPTED ||
                 code == FS_MGR_MNTALL_DEV_NEEDS_METADATA_ENCRYPTION) {
@@ -45,7 +45,7 @@ index 606ea8c0aacf..a95a4a315b64 100644
  
          // Although encrypted, vold has already set the device up, so we do not need to
 diff --git a/init/fscrypt_init_extensions.cpp b/init/fscrypt_init_extensions.cpp
-index 6a561e54cc69..fbd818957a22 100644
+index 6a561e54cc694cc7048d960969c1b0a976d804e8..fbd818957a220fb37cfd91cf678cc7030872aed3 100644
 --- a/init/fscrypt_init_extensions.cpp
 +++ b/init/fscrypt_init_extensions.cpp
 @@ -34,12 +34,28 @@
@@ -78,7 +78,7 @@ index 6a561e54cc69..fbd818957a22 100644
  static void delete_dir_contents(const std::string& dir) {
      char* const paths[2] = {const_cast<char*>(dir.c_str()), nullptr};
 diff --git a/init/fscrypt_init_extensions.h b/init/fscrypt_init_extensions.h
-index 5e0269a3b096..d357bb2fd82b 100644
+index 5e0269a3b096e167d7ecc76c15afdd221a4560f9..d357bb2fd82bdd86c958bcdb460f1508111d33a1 100644
 --- a/init/fscrypt_init_extensions.h
 +++ b/init/fscrypt_init_extensions.h
 @@ -25,5 +25,6 @@ enum class FscryptAction {
@@ -89,30 +89,30 @@ index 5e0269a3b096..d357bb2fd82b 100644
  bool FscryptSetDirectoryPolicy(const std::string& ref_basename, FscryptAction action,
                                 const std::string& dir);
 diff --git a/init/fuzzer/Android.bp b/init/fuzzer/Android.bp
-index 5823932d2442..65d28033595a 100644
+index 355c8d8bade87f011eea774ceda336f16c2aeeca..882b1f5750c71fc32062c95df73d8334dec2a145 100644
 --- a/init/fuzzer/Android.bp
 +++ b/init/fuzzer/Android.bp
-@@ -31,6 +31,7 @@ cc_defaults {
+@@ -30,6 +30,7 @@ cc_defaults {
+     shared_libs: [
          "libbase",
          "libfs_mgr",
-         "libhidl-gen-utils",
 +        "libkeyutils",
          "liblog",
          "libprocessgroup",
          "libselinux",
 diff --git a/init/init.cpp b/init/init.cpp
-index 19e909fcb5aa..aeccd669692e 100644
+index d9e5174265b70956f7369012024437aa9a17d4b2..9e4a5b1a43ff8386d33fdef7d6449a31b6f4f375 100644
 --- a/init/init.cpp
 +++ b/init/init.cpp
-@@ -54,6 +54,7 @@
+@@ -53,6 +53,7 @@
  #include <android-base/thread_annotations.h>
  #include <fs_avb/fs_avb.h>
  #include <fs_mgr_vendor_overlay.h>
 +#include <keyutils.h>
  #include <libavb/libavb.h>
+ #include <libdm/loop_control.h>
  #include <libgsi/libgsi.h>
- #include <libsnapshot/snapshot.h>
-@@ -970,6 +971,11 @@ int SecondStageMain(int argc, char** argv) {
+@@ -1123,6 +1124,11 @@ int SecondStageMain(int argc, char** argv) {
                     << " to /proc/1/oom_score_adj: " << result.error();
      }
  

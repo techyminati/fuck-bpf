@@ -1,7 +1,7 @@
-From c55a6071dc884e54c480c46e2edb7f606ec4a093 Mon Sep 17 00:00:00 2001
+From 82887903fd48fe481d08f7c47ff443c41c8b5f73 Mon Sep 17 00:00:00 2001
 From: LuK1337 <priv.luk@gmail.com>
 Date: Sun, 22 Oct 2023 10:26:25 +0200
-Subject: [PATCH 3/6] Restore q/android-4.9
+Subject: [PATCH] Restore q/android-4.9
 
 This partially reverts commit bbde8520706a67fcb72dbf8b4c3764cd056f171c.
 
@@ -25,7 +25,7 @@ Change-Id: I03b5112c849268f85f9b8d129927c11c9ca1eccb
 
 diff --git a/q/android-4.9/Android.bp b/q/android-4.9/Android.bp
 new file mode 100644
-index 0000000..1b0cf2a
+index 0000000000000000000000000000000000000000..1b0cf2a73c3d983685187e95f2ec092c32dea330
 --- /dev/null
 +++ b/q/android-4.9/Android.bp
 @@ -0,0 +1,26 @@
@@ -57,7 +57,7 @@ index 0000000..1b0cf2a
 +}
 diff --git a/q/android-4.9/android-base-conditional.xml b/q/android-4.9/android-base-conditional.xml
 new file mode 100644
-index 0000000..0ba7e5b
+index 0000000000000000000000000000000000000000..0ba7e5b7dda1f0ff531ebc61bcc0a2547b9cfa7b
 --- /dev/null
 +++ b/q/android-4.9/android-base-conditional.xml
 @@ -0,0 +1,159 @@
@@ -222,7 +222,7 @@ index 0000000..0ba7e5b
 +
 diff --git a/q/android-4.9/android-base.config b/q/android-4.9/android-base.config
 new file mode 100644
-index 0000000..795cde5
+index 0000000000000000000000000000000000000000..795cde56ef3321c339b1357a317a63ba5a0f1bdb
 --- /dev/null
 +++ b/q/android-4.9/android-base.config
 @@ -0,0 +1,223 @@
@@ -451,7 +451,7 @@ index 0000000..795cde5
 +CONFIG_XFRM_USER=y
 diff --git a/q/android-4.9/android-recommended-arm.config b/q/android-4.9/android-recommended-arm.config
 new file mode 100644
-index 0000000..629e693
+index 0000000000000000000000000000000000000000..629e69334eac741f48278fb6a5a50aa9e93d28cc
 --- /dev/null
 +++ b/q/android-4.9/android-recommended-arm.config
 @@ -0,0 +1,7 @@
@@ -464,7 +464,7 @@ index 0000000..629e693
 +CONFIG_UPROBE_EVENT=y
 diff --git a/q/android-4.9/android-recommended-arm64.config b/q/android-4.9/android-recommended-arm64.config
 new file mode 100644
-index 0000000..51cb599
+index 0000000000000000000000000000000000000000..51cb5993cb9f54177e7ab0ff196037420ae96d24
 --- /dev/null
 +++ b/q/android-4.9/android-recommended-arm64.config
 @@ -0,0 +1,6 @@
@@ -476,7 +476,7 @@ index 0000000..51cb599
 +CONFIG_RELOCATABLE=y
 diff --git a/q/android-4.9/android-recommended-x86.config b/q/android-4.9/android-recommended-x86.config
 new file mode 100644
-index 0000000..0043ff1
+index 0000000000000000000000000000000000000000..0043ff19e60cfa50ca281e0f6358856b0c08d1d4
 --- /dev/null
 +++ b/q/android-4.9/android-recommended-x86.config
 @@ -0,0 +1,6 @@
@@ -488,7 +488,7 @@ index 0000000..0043ff1
 +CONFIG_UPROBE_EVENT=y
 diff --git a/q/android-4.9/android-recommended.config b/q/android-4.9/android-recommended.config
 new file mode 100644
-index 0000000..50c9def
+index 0000000000000000000000000000000000000000..50c9defdce334b73d93f067b15e76b457199e30f
 --- /dev/null
 +++ b/q/android-4.9/android-recommended.config
 @@ -0,0 +1,142 @@
@@ -634,6 +634,3 @@ index 0000000..50c9def
 +CONFIG_USB_HIDDEV=y
 +CONFIG_USB_USBNET=y
 +CONFIG_VFAT_FS=y
--- 
-2.46.0
-

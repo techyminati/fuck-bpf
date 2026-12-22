@@ -1,4 +1,4 @@
-From 02de918438abf28dc7227b7cb0a995d57bff10da Mon Sep 17 00:00:00 2001
+From 48fd5a260bb4cfd5349c8affd211712e244b8b00 Mon Sep 17 00:00:00 2001
 From: Aryan Sinha <techyminati@outlook.com>
 Date: Sat, 21 Feb 2026 10:25:40 +0100
 Subject: [PATCH] Connectivity: Skip CLAT perm check on pre-5.10 kernels
@@ -24,10 +24,10 @@ successfully without full BPF/CLAT support.
  1 file changed, 3 insertions(+), 9 deletions(-)
 
 diff --git a/service/jni/com_android_server_connectivity_ClatCoordinator.cpp b/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
-index 437e78fafda..9ae94fa2648 100644
+index 956f7b3124deccfc58a374dc08fe63f8443f379a..ba45cd7bcb4827b207fb0e8109603065db8255b9 100644
 --- a/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
 +++ b/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
-@@ -91,11 +91,6 @@ static void verifyPerms(const char * const path,
+@@ -92,11 +92,6 @@ static void verifyPerms(const char * const path,
  
  #undef ALOGF
  
@@ -39,7 +39,7 @@ index 437e78fafda..9ae94fa2648 100644
  static const char* kClatdDir = "/apex/com.android.tethering/bin/for-system";
  static const char* kClatdBin = "/apex/com.android.tethering/bin/for-system/clatd";
  
-@@ -138,10 +133,9 @@ static void verifyClatPerms() {
+@@ -139,10 +134,9 @@ static void verifyClatPerms() {
  #undef V2
  
      // HACK: Some old vendor kernels lack ~5.10 backport of 'bpffs selinux genfscon' support.
@@ -53,6 +53,3 @@ index 437e78fafda..9ae94fa2648 100644
          return;
      }
  
--- 
-2.34.1
-

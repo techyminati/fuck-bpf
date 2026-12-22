@@ -1,0 +1,40 @@
+From 77abda83400467fa8a760c0ed720580bcb4d3d03 Mon Sep 17 00:00:00 2001
+From: Pierre-Hugues Husson <phh@phh.me>
+Date: Wed, 26 Oct 2022 21:59:11 +0000
+Subject: [PATCH] Fix support for devices without cgroupv2 support
+
+This is technically a revert of 1bd1746447.
+The warning inside the commit doesn't really apply to us, because the
+devices without cgroupv2 simply won't freeze processes at all
+(which is in itself an issue, but a different one)
+
+[android-17.0.0_r2: replaced the #if 0 block with a log]
+
+Change-Id: I6276920cfb8a2f4cebd6f8e1165e45e97ef14f4e
+---
+ init/service.cpp | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/init/service.cpp b/init/service.cpp
+index 49d35db62b7343163cf1d962d3d8bd4c17422d67..28c55f2dad26c845b8a78e3de8c1ec4ce9e893f9 100644
+--- a/init/service.cpp
++++ b/init/service.cpp
+@@ -736,12 +736,9 @@ Result<void> Service::Start() {
+                          limit_percent_ != -1 || !limit_property_.empty();
+         errno = -createProcessGroup(uid(), pid_, use_memcg);
+         if (errno != 0) {
+-            Result<void> result = cgroups_activated.Write(kActivatingCgroupsFailed);
+-            if (!result.has_value()) {
+-                return Error() << "Sending notification failed: " << result.error();
+-            }
+-            return Error() << "createProcessGroup(" << uid() << ", " << pid_ << ", " << use_memcg
+-                           << ") failed for service '" << name_ << "': " << strerror(errno);
++            // Kernels without cgroup v2 can't create process groups. Start the service anyway.
++            PLOG(ERROR) << "createProcessGroup(" << uid() << ", " << pid_ << ", " << use_memcg
++                        << ") failed for service '" << name_ << "'";
+         }
+ 
+         // When the blkio controller is mounted in the v1 hierarchy, NormalIoPriority is
+-- 
+2.46.0
+

@@ -1,4 +1,4 @@
-From 9c5c0bad95e4e714383c72bd68ac041d23b58e01 Mon Sep 17 00:00:00 2001
+From 4e558f8bd1fa5d0feb6a5df55a63aacb449f805d Mon Sep 17 00:00:00 2001
 From: Michael Bestas <mkbestas@lineageos.org>
 Date: Fri, 21 Nov 2025 01:00:17 +0200
 Subject: [PATCH] Revert "Remove libkeyutils"
@@ -25,7 +25,7 @@ Change-Id: Ia3a683ca1ec04e737c513998024e45ccd88b1c52
 
 diff --git a/libkeyutils/.clang-format b/libkeyutils/.clang-format
 new file mode 120000
-index 000000000000..fd0645fdf9cc
+index 0000000000000000000000000000000000000000..fd0645fdf9cc5e7e5f522449df91c8fa4a611863
 --- /dev/null
 +++ b/libkeyutils/.clang-format
 @@ -0,0 +1 @@
@@ -33,7 +33,7 @@ index 000000000000..fd0645fdf9cc
 \ No newline at end of file
 diff --git a/libkeyutils/Android.bp b/libkeyutils/Android.bp
 new file mode 100644
-index 000000000000..3af07b47ce29
+index 0000000000000000000000000000000000000000..3af07b47ce2917163a54fe4fdcd5ce633a3382a2
 --- /dev/null
 +++ b/libkeyutils/Android.bp
 @@ -0,0 +1,31 @@
@@ -70,7 +70,7 @@ index 000000000000..3af07b47ce29
 +}
 diff --git a/libkeyutils/NOTICE b/libkeyutils/NOTICE
 new file mode 100644
-index 000000000000..5828550d53c6
+index 0000000000000000000000000000000000000000..5828550d53c61184c2f5b830d50fab2330f7250f
 --- /dev/null
 +++ b/libkeyutils/NOTICE
 @@ -0,0 +1,25 @@
@@ -101,7 +101,7 @@ index 000000000000..5828550d53c6
 +SUCH DAMAGE.
 diff --git a/libkeyutils/include/keyutils.h b/libkeyutils/include/keyutils.h
 new file mode 100644
-index 000000000000..c508f27902f7
+index 0000000000000000000000000000000000000000..c508f27902f77548b8643ef73972a5f3c937e9ad
 --- /dev/null
 +++ b/libkeyutils/include/keyutils.h
 @@ -0,0 +1,60 @@
@@ -167,7 +167,7 @@ index 000000000000..c508f27902f7
 +#endif
 diff --git a/libkeyutils/keyutils.cpp b/libkeyutils/keyutils.cpp
 new file mode 100644
-index 000000000000..1c5acc9adb8f
+index 0000000000000000000000000000000000000000..1c5acc9adb8f52b6bcdd3d2925abe716d255a595
 --- /dev/null
 +++ b/libkeyutils/keyutils.cpp
 @@ -0,0 +1,69 @@
@@ -242,7 +242,7 @@ index 000000000000..1c5acc9adb8f
 +}
 diff --git a/libkeyutils/keyutils_test.cpp b/libkeyutils/keyutils_test.cpp
 new file mode 100644
-index 000000000000..d03747b3ec0d
+index 0000000000000000000000000000000000000000..d03747b3ec0daa0cd33ab31f3d32aaa55bed06df
 --- /dev/null
 +++ b/libkeyutils/keyutils_test.cpp
 @@ -0,0 +1,46 @@

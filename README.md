@@ -1,35 +1,31 @@
-# Fuck-BPF aka Android 16 QPR2 BPF Reverts to support <= 4.19 kernels
+# Fuck-BPF aka Android 17 QPR2 BPF Reverts to support <= 4.19 kernels
 
 ![GitHub Stars](https://img.shields.io/github/stars/techyminati/fuck-bpf?style=social)
-![Patches](https://img.shields.io/badge/Patches-34-brightgreen?logo=git)
+![Patches](https://img.shields.io/badge/Patches-36-brightgreen?logo=git)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
 ![Kernel Support](https://img.shields.io/badge/Kernel-4.4%20|%204.9%20|%204.14%20|%204.19-green.svg)
 
 ## Overview
 
-This repository contains patches to revert "Bpf Requirements" in AOSP to enable legacy kernels devices (<=  4.19) boot Android 16 QPR2.
+This repository contains patches to revert "Bpf Requirements" in AOSP to enable legacy kernels devices (<=  4.19) boot Android 17. The patches are based on the AOSP tag `android-17.0.0_r2`.
 
 ## Background
 
-With the release of Android 16 QPR2, Google introduced strict BPF requirements that prevent booting on kernels older than version 5.4. This change rendered numerous devices unable to run Android 16 QPR2, particularly affecting:
+Since Android 16 QPR2, Google enforces strict BPF requirements that prevent booting on kernels older than version 5.4, and Android 17 tightens them further. This change rendered numerous devices unable to run these releases, particularly affecting:
 
 - Devices with kernel 4.19 and older kver.
 
-Also, Many devices in the market lack publicly available kernel sources, making it impossible to backport BPF support or upgrade to newer/latest upstream, other than this, sometimes it's infeasible to upstream kernel source due to certain factors (like some oplus devices). The mandatory BPF requirements in Android 16 QPR2 created a hard compatibility barrier, causing boot failures & splash loop on these devices.
+Also, Many devices in the market lack publicly available kernel sources, making it impossible to backport BPF support or upgrade to newer/latest upstream, other than this, sometimes it's infeasible to upstream kernel source due to certain factors (like some oplus devices). The mandatory BPF requirements created a hard compatibility barrier, causing boot failures & splash loop on these devices.
 
 ## Solution
 
-This repository provides source-level reverts/patches that reverse the BPF requirements, allowing Android 16 QPR2 to boot on devices without full BPF support. The patches implement fallback mechanisms and remove hard dependencies on BPF functionality.
+This repository provides source-level reverts/patches that reverse the BPF requirements, allowing Android 17 to boot on devices without full BPF support. The patches implement fallback mechanisms and remove hard dependencies on BPF functionality.
 
 ## Current Status
 
 **Tested Configurations:**
-- **Kernel 4.19** - Android 16 QPR2 boots successfully
-- **Kernel 4.14** - Android 16 QPR2 boots successfully
-
-**Pending Testing:**
-- **Kernel 4.9** - Support added, but untested.
-- **Kernel 4.4** - Support added, but untested.
+- **Kernel 4.19** - Android 17 QPR2 boots successfully
+- **Kernel 4.14** - Android 17 QPR2 boots successfully
 
 **Supported Kernels:**
 Support has been added for all kernel versions: **4.4, 4.9, 4.14, and 4.19**. As of now, AOSP by default supports kver >=5.4 .
@@ -58,7 +54,7 @@ git am /path/to/this/repo/component/*.patch
 
 ### Prerequisites
 
-- You have Android 16 QPR2 tree with proper blob patches
+- You have Android 17 tree with proper blob patches
 - Basic knowledge of Git & Android build system
 - Common sense :D
 

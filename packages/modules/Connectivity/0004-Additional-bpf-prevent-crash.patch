@@ -1,19 +1,19 @@
-From d64d5ca9f510f67f5b7fd14289c36a4cb7338e07 Mon Sep 17 00:00:00 2001
+From 29224b9714d38ee56da70d17077d127be653027b Mon Sep 17 00:00:00 2001
 From: Pierre-Hugues Husson <phh@phh.me>
 Date: Thu, 17 Oct 2024 06:59:48 -0400
-Subject: [PATCH 4/8] Additional bpf prevent-crash
+Subject: [PATCH] Additional bpf prevent-crash
 
 ---
  framework/src/android/net/BpfNetMapsUtils.java           | 9 ++++-----
  .../src/com/android/server/net/NetworkStatsService.java  | 3 ++-
- service/src/com/android/server/BpfNetMaps.java           | 1 +
- 3 files changed, 7 insertions(+), 6 deletions(-)
+ service/src/com/android/server/BpfNetMaps.java           | 2 ++
+ 3 files changed, 8 insertions(+), 6 deletions(-)
 
 diff --git a/framework/src/android/net/BpfNetMapsUtils.java b/framework/src/android/net/BpfNetMapsUtils.java
-index 1760fa7ec28..7673ed81a93 100644
+index 86da561990859da92dccb0a0e832ef6636fec742..ee1645299b0c80d420e1b862b70ef47a54feb95c 100644
 --- a/framework/src/android/net/BpfNetMapsUtils.java
 +++ b/framework/src/android/net/BpfNetMapsUtils.java
-@@ -267,15 +267,14 @@ public class BpfNetMapsUtils {
+@@ -254,15 +254,14 @@ public class BpfNetMapsUtils {
              return BLOCKED_REASON_NONE;
          }
  
@@ -23,7 +23,7 @@ index 1760fa7ec28..7673ed81a93 100644
 +        long uidMatch = 0;
          try {
              uidRuleConfig = configurationMap.getValue(UID_RULES_CONFIGURATION_KEY).val;
-             final UidOwnerValue value = uidOwnerMap.getValue(new Struct.S32(uid));
+             final UidOwnerValue value = uidOwnerMap.getValue(new S32(uid));
              uidMatch = (value != null) ? value.rule : 0L;
 -        } catch (ErrnoException e) {
 -            throw new ServiceSpecificException(e.errno,
@@ -34,10 +34,10 @@ index 1760fa7ec28..7673ed81a93 100644
          final long blockingMatches = (uidRuleConfig & ~uidMatch & sMaskDropIfUnset)
                  | (uidRuleConfig & uidMatch & sMaskDropIfSet);
 diff --git a/service-t/src/com/android/server/net/NetworkStatsService.java b/service-t/src/com/android/server/net/NetworkStatsService.java
-index c82955f44f2..7f56210b5ca 100644
+index 4d3bccd554a989cd6c485c0465387bfeac74bed6..971e3d1a72c5e5746b70f581d8560d9e3d7b3017 100644
 --- a/service-t/src/com/android/server/net/NetworkStatsService.java
 +++ b/service-t/src/com/android/server/net/NetworkStatsService.java
-@@ -3277,7 +3277,8 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -3375,7 +3375,8 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
          try {
              return mStatsFactory.readNetworkStatsDetail(uid, ifaces, tag);
          } catch (IOException e) {
@@ -48,17 +48,15 @@ index c82955f44f2..7f56210b5ca 100644
      }
  
 diff --git a/service/src/com/android/server/BpfNetMaps.java b/service/src/com/android/server/BpfNetMaps.java
-index a96819380c8..3bf8dc3770c 100644
+index 6d74874f4d07004df0a239c2745cf6552e85442f..31dc148f6f7840f6f2ab82c0212d1ac4d9bd3253 100644
 --- a/service/src/com/android/server/BpfNetMaps.java
 +++ b/service/src/com/android/server/BpfNetMaps.java
-@@ -1067,6 +1067,7 @@ public class BpfNetMaps {
+@@ -1711,6 +1711,8 @@ public class BpfNetMaps {
      @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-     public int getNetPermForUid(final int uid) {
-         final int appId = UserHandle.getAppId(uid);
-+        if (sUidPermissionMap == null) return PERMISSION_INTERNET;
+     @VisibleForTesting
+     public int getChunkPermForUid(final int uid) {
++        // No bits set means that only the default INTERNET permission is granted
++        if (sUidPermissionChunkMap == null) return PERMISSION_BIT_NONE;
          try {
-             // Key of uid permission map is appId
-             // TODO: Rename map name
--- 
-2.34.1
-
+             UidPermissionChunk uidPermissionChunk = sUidPermissionChunkMap.getValue(
+                 new S32(getChunkId(uid)));

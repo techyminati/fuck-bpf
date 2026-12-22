@@ -1,0 +1,37 @@
+From 6f3298375d81a8f760bb0f7bc71cef7ebbec8700 Mon Sep 17 00:00:00 2001
+From: Yumi Yukimura <me.cafebabe@gmail.com>
+Date: Wed, 24 Sep 2025 22:07:03 +0800
+Subject: [PATCH] BpfNetMaps: Allow missing local network access maps
+
+isAtLeast25Q2() is gone from BpfNetMaps, so it can no longer be used to skip the
+local network access maps on legacy kernels. Tolerate failing to open them
+instead, otherwise the uid permission map would never get initialized.
+
+Change-Id: I19ca4a096b21d63d99cfa684bc1bf5dafcda830c
+---
+ service/src/com/android/server/BpfNetMaps.java | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/service/src/com/android/server/BpfNetMaps.java b/service/src/com/android/server/BpfNetMaps.java
+index a23c808df707ab01d269682ee288321847980b7b..26f1191eae32e8edb17687ea1e43e5916a69c3fb 100644
+--- a/service/src/com/android/server/BpfNetMaps.java
++++ b/service/src/com/android/server/BpfNetMaps.java
+@@ -520,7 +520,7 @@ public class BpfNetMaps {
+             throw new IllegalStateException("Failed to initialize ingress discard map", e);
+         }
+ 
+-        if (isAtLeastB()) {
++        if (isAtLeastB()) try {
+             synchronized (sLocalNetAccessLock) {
+                 if (sLocalNetAccessMap == null) {
+                     sLocalNetAccessMap = getLocalNetAccessMap();
+@@ -564,6 +564,9 @@ public class BpfNetMaps {
+                             "Failed to initialize local_net_cache_generation_id map", e);
+                 }
+             }
++        } catch (IllegalStateException e) {
++            // Legacy kernels may lack these maps, keep going so that the maps below still work.
++            Log.e(TAG, "Local network access maps unavailable, doing without them", e);
+         }
+ 
+         if (sL4sSupported) {

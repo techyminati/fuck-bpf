@@ -1,28 +1,33 @@
-From 6254446e134ca07760fdd6f7485062649d870cf2 Mon Sep 17 00:00:00 2001
+From f7c0334423a0ec6133a097830c80c8a50119472b Mon Sep 17 00:00:00 2001
 From: Alberto Ponces <ponces26@gmail.com>
 Date: Thu, 20 Jun 2024 12:38:58 +0100
-Subject: [PATCH 3/8] Revert "netdupdatable: add back abort() on init() fail"
+Subject: [PATCH] Revert "netdupdatable: add back abort() on init() fail"
 
 This reverts commit ff845a642bc988f960c77ac60664560f8cdc7ee3.
 ---
- bpf/netd/NetdUpdatable.cpp | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ bpf/netd/NetdUpdatable.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/bpf/netd/NetdUpdatable.cpp b/bpf/netd/NetdUpdatable.cpp
-index 3b15916398b..8b9e5a759c5 100644
+index 895f33c222dbda9a0c6fc07199a9dd2de39b6374..a603904c2a9a62516b8bfb9ce2440d9e7f52ec33 100644
 --- a/bpf/netd/NetdUpdatable.cpp
 +++ b/bpf/netd/NetdUpdatable.cpp
-@@ -31,8 +31,8 @@ int libnetd_updatable_init(const char* cg2_path) {
+@@ -18,6 +18,8 @@
  
-     android::netdutils::Status ret = sBpfHandler.init(cg2_path);
-     if (!android::netdutils::isOk(ret)) {
--        LOG(ERROR) << __func__ << ": Failed: (" << ret.code() << ") " << ret.msg();
+ #include "BpfHandler.h"
+ 
++#include <errno.h>
++
+ #include <android-base/logging.h>
+ #include <android-base/result.h>
+ 
+@@ -32,7 +34,8 @@ int libnetd_updatable_init(const char* cg2_path) {
+     android::base::Result<void> ret = sBpfHandler.init(cg2_path);
+     if (!ret.has_value()) {
+         LOG(ERROR) << __func__ << ": Failed: " << ret.error().message();
 -        abort();
-+        LOG(ERROR) << __func__ << ": Failed. " << ret.code() << " " << ret.msg();
-+        return -ret.code();
++        const int err = ret.error().code();
++        return err ? -err : -EINVAL;
      }
      return 0;
  }
--- 
-2.34.1
-

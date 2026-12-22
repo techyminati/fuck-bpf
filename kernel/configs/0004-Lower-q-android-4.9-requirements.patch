@@ -1,7 +1,7 @@
-From 9a996e048362245002b55dc52d954a8282a7e228 Mon Sep 17 00:00:00 2001
+From cf34fe64ba5177998e5f8c32db5dc999ea33a1c9 Mon Sep 17 00:00:00 2001
 From: Aaron Kling <webgeek1234@gmail.com>
 Date: Mon, 13 May 2024 13:02:27 -0500
-Subject: [PATCH 4/6] Lower q/android-4.9 requirements
+Subject: [PATCH] Lower q/android-4.9 requirements
 
 Since p/android-4.9 is not available
 
@@ -16,7 +16,7 @@ Change-Id: Ie60e8ddd82142d869664498185707b7bb3593066
  2 files changed, 1 insertion(+), 16 deletions(-)
 
 diff --git a/q/android-4.9/android-base-conditional.xml b/q/android-4.9/android-base-conditional.xml
-index 0ba7e5b..ba664a7 100644
+index 0ba7e5b7dda1f0ff531ebc61bcc0a2547b9cfa7b..ba664a76a8158ef9e664cfcebfea3e29fdc93ecd 100644
 --- a/q/android-4.9/android-base-conditional.xml
 +++ b/q/android-4.9/android-base-conditional.xml
 @@ -1,4 +1,4 @@
@@ -44,7 +44,7 @@ index 0ba7e5b..ba664a7 100644
 -</group>
 -
 diff --git a/q/android-4.9/android-base.config b/q/android-4.9/android-base.config
-index 795cde5..136c2c2 100644
+index 795cde56ef3321c339b1357a317a63ba5a0f1bdb..136c2c235594812a448d0ce3dfba6ba0002ccfc0 100644
 --- a/q/android-4.9/android-base.config
 +++ b/q/android-4.9/android-base.config
 @@ -218,6 +218,5 @@ CONFIG_USB_CONFIGFS_F_MIDI=y
@@ -54,6 +54,3 @@ index 795cde5..136c2c2 100644
 -CONFIG_XFRM_INTERFACE=y
  CONFIG_XFRM_STATISTICS=y
  CONFIG_XFRM_USER=y
--- 
-2.46.0
-

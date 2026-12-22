@@ -1,0 +1,55 @@
+From 20ce453e6c21f8be6e34eb9f26dd93845867d707 Mon Sep 17 00:00:00 2001
+From: Pierre-Hugues Husson <phh@phh.me>
+Date: Wed, 18 Oct 2023 20:53:40 +0000
+Subject: [PATCH] Ignore cgroup creation errors
+
+For old kernels who don't have those modern cgroups
+
+[android-17.0.0_r2: adapted to cgroupUid and ProcessList.createProcessGroup()]
+
+Change-Id: I935dafea5ac867895207498432e86b39959f011c
+---
+ core/jni/com_android_internal_os_Zygote.cpp               | 8 +++-----
+ services/core/java/com/android/server/am/ProcessList.java | 7 ++-----
+ 2 files changed, 5 insertions(+), 10 deletions(-)
+
+diff --git a/core/jni/com_android_internal_os_Zygote.cpp b/core/jni/com_android_internal_os_Zygote.cpp
+index 55db71b47c252ec78ac02921223df8076689eb40..0850e7a4b52889ba1c496f16ca3a459f6b717658 100644
+--- a/core/jni/com_android_internal_os_Zygote.cpp
++++ b/core/jni/com_android_internal_os_Zygote.cpp
+@@ -1997,11 +1997,9 @@ static void SpecializeCommon(JNIEnv* env, uid_t uid, uid_t cgroup_uid, gid_t gid
+     if (getuid() == 0) {
+         const int rc = createProcessGroup(cgroup_uid, getpid());
+         if (rc != 0) {
+-            fail_fn(rc == -EROFS ? CREATE_ERROR("createProcessGroup failed, kernel missing "
+-                                                "CONFIG_CGROUP_CPUACCT?")
+-                                 : CREATE_ERROR(
+-                                         "createProcessGroup(uid=%d, cgroupUid=%d) failed: %s",
+-                                         uid, cgroup_uid, strerror(-rc)));
++            // Kernels without cgroup v2 can't create process groups. Don't kill the process.
++            ALOGE("createProcessGroup(uid=%d, cgroupUid=%d) failed: %s", uid, cgroup_uid,
++                  strerror(-rc));
+         }
+ 
+         if (multiuser_get_app_id(cgroup_uid) >= AID_APP_START) {
+diff --git a/services/core/java/com/android/server/am/ProcessList.java b/services/core/java/com/android/server/am/ProcessList.java
+index 66bc471d286c31455418e62f7e76a6643d67de71..53879e55cfea128f7bd996a63c10f551f2eaa112 100644
+--- a/services/core/java/com/android/server/am/ProcessList.java
++++ b/services/core/java/com/android/server/am/ProcessList.java
+@@ -2810,11 +2810,8 @@ public final class ProcessList extends ProcessListInternal
+                         + app.processName + " (uid: " + uid + ", cgroupUid: "
+                         + cgroupUid + ", pid: " + pid
+                         + "), errno: " + res;
+-                    if (res == -OsConstants.ESRCH) {
+-                        Slog.e(ActivityManagerService.TAG, errorStr);
+-                    } else {
+-                        throw new AssertionError(errorStr);
+-                    }
++                    // Kernels without cgroup v2 can't create process groups, so never throw.
++                    Slog.e(ActivityManagerService.TAG, errorStr);
+                 } else {
+                     app.mProcessGroupCreated = true;
+                 }
+-- 
+2.46.0
+

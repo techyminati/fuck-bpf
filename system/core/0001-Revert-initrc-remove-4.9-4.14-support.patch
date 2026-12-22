@@ -1,4 +1,4 @@
-From 9c62d94f1e474922318b50f8db522c116236c542 Mon Sep 17 00:00:00 2001
+From 757ad0d8dd43bc226461e637caa59c73eeb03b6c Mon Sep 17 00:00:00 2001
 From: Ido Ben-Hur <idoybh2@gmail.com>
 Date: Fri, 6 Sep 2024 15:32:41 +0300
 Subject: [PATCH] Revert "init.rc: remove 4.9/4.14 support"
@@ -12,10 +12,10 @@ Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
  1 file changed, 4 insertions(+)
 
 diff --git a/rootdir/init.rc b/rootdir/init.rc
-index 70db67421fe7..92dcdd0131a4 100644
+index a1b1c5fb0bab7abc9fb87abdabb7756b3e700595..4eccb86f3ae388e01696f1732140fe00638cc44e 100644
 --- a/rootdir/init.rc
 +++ b/rootdir/init.rc
-@@ -682,6 +682,10 @@ on late-fs
+@@ -608,6 +608,10 @@ on late-fs
      class_start early_hal
  
  # Only enable the bootreceiver tracing instance for kernels 5.10 and above.

@@ -1,4 +1,4 @@
-From 38a5450fbbff5fb2908e8931bdb3b82208771770 Mon Sep 17 00:00:00 2001
+From 611ced017742e133ac35ce26164eed16be26f32a Mon Sep 17 00:00:00 2001
 From: Pierre-Hugues Husson <phh@phh.me>
 Date: Tue, 7 May 2024 19:28:41 -0400
 Subject: [PATCH] Disable O_DIRECT for old kernels
@@ -16,10 +16,10 @@ Change-Id: I710e870bc467000547b00958b0818aaf0ddca072
  1 file changed, 15 insertions(+), 1 deletion(-)
 
 diff --git a/apexd/apexd_loop.cpp b/apexd/apexd_loop.cpp
-index c31c5dc3..8094978a 100644
+index ab7d9a61d964812da3451b380e9e9cddbf4e6b20..9e1aac9523ebcb4970ff0351c5527620650a7892 100644
 --- a/apexd/apexd_loop.cpp
 +++ b/apexd/apexd_loop.cpp
-@@ -36,6 +36,7 @@
+@@ -34,6 +34,7 @@
  #include <sys/statfs.h>
  #include <sys/sysmacros.h>
  #include <sys/types.h>
@@ -27,7 +27,7 @@ index c31c5dc3..8094978a 100644
  #include <unistd.h>
  #include <utils/Trace.h>
  
-@@ -541,7 +542,20 @@ Result<LoopbackDeviceUniqueFd> CreateAndConfigureLoopDevice(
+@@ -607,7 +608,20 @@ Result<LoopbackDeviceUniqueFd> CreateAndConfigureLoopDevice(
     * condition is now met.
     */
    bool use_buffered_io = false;

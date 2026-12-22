@@ -1,7 +1,7 @@
-From 2c483dcf7ab9dd9437e9c80e955563e0db2b3303 Mon Sep 17 00:00:00 2001
+From 58777c83922aecb0f859c5448389e269b7e928be Mon Sep 17 00:00:00 2001
 From: Bruno Martins <bgcngm@gmail.com>
 Date: Wed, 1 Nov 2023 23:47:30 +0000
-Subject: [PATCH 6/6] Revert "Delete p/android-4.4."
+Subject: [PATCH] Revert "Delete p/android-4.4."
 
 This reverts commit 9f52312263bf8f14c256df317755478d08a09989.
 
@@ -23,7 +23,7 @@ Change-Id: I6415af6261b929a6bd0878cd40ab8305f428ec08
 
 diff --git a/p/android-4.4/Android.bp b/p/android-4.4/Android.bp
 new file mode 100644
-index 0000000..ff08230
+index 0000000000000000000000000000000000000000..ff08230a9db265bc3caa090f7ac45c216c8feed2
 --- /dev/null
 +++ b/p/android-4.4/Android.bp
 @@ -0,0 +1,28 @@
@@ -57,14 +57,14 @@ index 0000000..ff08230
 +}
 diff --git a/p/android-4.4/android-base-arm.config b/p/android-4.4/android-base-arm.config
 new file mode 100644
-index 0000000..a6c13b7
+index 0000000000000000000000000000000000000000..a6c13b79b2c46cc98965827fb547efedd034826c
 --- /dev/null
 +++ b/p/android-4.4/android-base-arm.config
 @@ -0,0 +1 @@
 +# CONFIG_OABI_COMPAT is not set
 diff --git a/p/android-4.4/android-base-arm64.config b/p/android-4.4/android-base-arm64.config
 new file mode 100644
-index 0000000..43f23d6
+index 0000000000000000000000000000000000000000..43f23d6b5391b1c875715b888029dd0756e8e81d
 --- /dev/null
 +++ b/p/android-4.4/android-base-arm64.config
 @@ -0,0 +1,5 @@
@@ -75,14 +75,14 @@ index 0000000..43f23d6
 +CONFIG_SWP_EMULATION=y
 diff --git a/p/android-4.4/android-base-conditional.xml b/p/android-4.4/android-base-conditional.xml
 new file mode 100644
-index 0000000..97931aa
+index 0000000000000000000000000000000000000000..97931aaf8175ef9e2ae6fcde017a58e6d20ca928
 --- /dev/null
 +++ b/p/android-4.4/android-base-conditional.xml
 @@ -0,0 +1 @@
 +<kernel minlts="4.4.107" />
 diff --git a/p/android-4.4/android-base.config b/p/android-4.4/android-base.config
 new file mode 100644
-index 0000000..9db3248
+index 0000000000000000000000000000000000000000..9db3248672a19a74698cdf38d5fcaad37704ca5c
 --- /dev/null
 +++ b/p/android-4.4/android-base.config
 @@ -0,0 +1,185 @@
@@ -273,7 +273,7 @@ index 0000000..9db3248
 +CONFIG_XFRM_USER=y
 diff --git a/p/android-4.4/android-recommended.config b/p/android-4.4/android-recommended.config
 new file mode 100644
-index 0000000..b407d6c
+index 0000000000000000000000000000000000000000..b407d6ca82e5dcfb3f922076519784739f3b7719
 --- /dev/null
 +++ b/p/android-4.4/android-recommended.config
 @@ -0,0 +1,144 @@
@@ -421,6 +421,3 @@ index 0000000..b407d6c
 +CONFIG_USB_HIDDEV=y
 +CONFIG_USB_USBNET=y
 +CONFIG_VFAT_FS=y
--- 
-2.46.0
-

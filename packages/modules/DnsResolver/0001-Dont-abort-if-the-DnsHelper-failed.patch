@@ -1,22 +1,25 @@
-From 05a5a585bcac9ab40729372515ca106c8d58aa61 Mon Sep 17 00:00:00 2001
+From 92f65ddd01c1cd30768b4af87991a62afd72ae5a Mon Sep 17 00:00:00 2001
 From: Pierre-Hugues Husson <phh@phh.me>
 Date: Tue, 7 May 2024 22:44:25 +0000
 Subject: [PATCH] Dont abort if the DnsHelper failed to init on BPF-less kernel
 
 ---
- DnsProxyListener.cpp | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ DnsProxyListener.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/DnsProxyListener.cpp b/DnsProxyListener.cpp
-index 302cfd99..515d3b55 100644
+index b70b5e4b48d28b71e908320ed2afd75d29330bcd..3c46243f7e4b18dfa5018cd9c2ea556d873e31de 100644
 --- a/DnsProxyListener.cpp
 +++ b/DnsProxyListener.cpp
-@@ -693,7 +693,7 @@ IsUidBlockedFn resolveIsUidNetworkingBlockedFn() {
-         // On S/Sv2 this can fail if tethering apex is too old, ignore it.
-         if (ret == -EOPNOTSUPP && !isAtLeastT()) return nullptr;
-         LOG(ERROR) << __func__ << ": ADnsHelper_init failed " << strerror(-ret);
--        abort();
-+        return nullptr;
-     }
+@@ -734,7 +734,10 @@ DnsProxyListener::DnsProxyListener() : FrameworkListener(SOCKET_NAME) {
+     mGetDnsNetIdCommand = std::make_unique<GetDnsNetIdCommand>();
+     registerCmd(mGetDnsNetIdCommand.get());
  
-     // Related BPF maps were only mainlined from T.
+-    if (ADnsHelper_init()) abort();
++    // Do not abort on BPF-less kernels, isUidNetworkingBlocked() just returns false without maps.
++    if (int ret = ADnsHelper_init()) {
++        LOG(ERROR) << __func__ << ": ADnsHelper_init failed " << strerror(-ret);
++    }
+ }
+ 
+ void DnsProxyListener::Handler::spawn() {

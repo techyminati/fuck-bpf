@@ -1,0 +1,29 @@
+From 50f659828193335200c7a81117a360d5dfdd3741 Mon Sep 17 00:00:00 2001
+From: techyminati <techyminati@outlook.com>
+Date: Tue, 22 Dec 2026 22:44:07 +0530
+Subject: [PATCH] bpfloader: Don't panic if the vendor bpf dir can't be created
+
+Kernels without a working bpffs can't create /sys/fs/bpf/vendor. Log the
+error and continue, so that the boot isn't blocked by a bpfloader failure.
+
+Change-Id: Ie44e458689051a584747eccfe90a034e20a41bbe
+---
+ loader/bpfloader.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/loader/bpfloader.rs b/loader/bpfloader.rs
+index 11028ef7e82940c0d9fbc8dd5809ffa3f03e1fb5..a478aec06ffaba3243201142ae8e7ee8163a9489 100644
+--- a/loader/bpfloader.rs
++++ b/loader/bpfloader.rs
+@@ -970,7 +970,7 @@ fn main() {
+     info!("Loading legacy BPF progs");
+ 
+     if let Err(e) = create_dir(Path::new("/sys/fs/bpf/vendor")) {
+-        panic!("Error during mkdir /sys/fs/bpf/vendor: {e}");
++        error!("'critical' Error during mkdir /sys/fs/bpf/vendor: {e}");
+     };
+ 
+     // SAFETY: Linking in the existing legacy vendor bpfloader functionality.
+-- 
+2.46.0
+

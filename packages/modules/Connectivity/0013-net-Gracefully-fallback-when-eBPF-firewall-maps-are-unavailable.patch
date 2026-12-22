@@ -1,8 +1,8 @@
-From 2974a24fbbccaec99014707ef22b3dd3429d4353 Mon Sep 17 00:00:00 2001
+From 5d19f0225d815767ba99f80b6d225e8fe21a3625 Mon Sep 17 00:00:00 2001
 From: Doze-off <viniciussadxxx@gmail.com>
-
 Date: Sun, 10 May 2026 23:54:28 +0000
-Subject: [PATCH 13/13] net: Gracefully fallback when eBPF firewall/maps are unavailable
+Subject: [PATCH] net: Gracefully fallback when eBPF firewall/maps are
+ unavailable
 
 Many devices running GSIs or legacy/vendor-modified kernels do not
 fully support Android's modern eBPF networking stack.
@@ -45,18 +45,16 @@ This improves compatibility with:
 
 The patch does NOT implement missing kernel features.
 It only ensures the framework degrades gracefully instead of crashing.
-
 ---
-
- .../src/android/net/BpfNetMapsUtils.java      | 75 ++++++++++++++-----
- .../server/net/NetworkStatsService.java       | 46 ++++++++++--
- 2 files changed, 95 insertions(+), 26 deletions(-)
+ .../src/android/net/BpfNetMapsUtils.java      | 76 ++++++++++++++-----
+ .../server/net/NetworkStatsService.java       | 41 ++++++++--
+ 2 files changed, 92 insertions(+), 25 deletions(-)
 
 diff --git a/framework/src/android/net/BpfNetMapsUtils.java b/framework/src/android/net/BpfNetMapsUtils.java
-index 179b78d..3465ccb 100644
+index ad950a90317f4c073d7289c1296754b4b290fffc..11a82be2d8be79d2ba892d8b0798103ddaab340e 100644
 --- a/framework/src/android/net/BpfNetMapsUtils.java
 +++ b/framework/src/android/net/BpfNetMapsUtils.java
-@@ -213,18 +213,29 @@ public class BpfNetMapsUtils {
+@@ -200,18 +200,29 @@ public class BpfNetMapsUtils {
              final IBpfMap<S32, U32> configurationMap, final int chain) {
          throwIfPreT("isChainEnabled is not available on pre-T devices");
  
@@ -91,7 +89,7 @@ index 179b78d..3465ccb 100644
      /**
       * Get firewall rule of specified firewall chain on specified uid.
       *
-@@ -240,17 +251,28 @@ public class BpfNetMapsUtils {
+@@ -227,17 +238,28 @@ public class BpfNetMapsUtils {
              final int chain, final int uid) {
          throwIfPreT("getUidRule is not available on pre-T devices");
  
@@ -126,8 +124,8 @@ index 179b78d..3465ccb 100644
          }
      }
  
-@@ -278,7 +300,10 @@ public class BpfNetMapsUtils {
-             final UidOwnerValue value = uidOwnerMap.getValue(new Struct.S32(uid));
+@@ -265,7 +287,10 @@ public class BpfNetMapsUtils {
+             final UidOwnerValue value = uidOwnerMap.getValue(new S32(uid));
              uidMatch = (value != null) ? value.rule : 0L;
          } catch (Throwable e) {
 -            android.util.Log.e("BpfNetMapsUtils", "Unable to get firewall chain status");
@@ -138,7 +136,7 @@ index 179b78d..3465ccb 100644
          }
          final long blockingMatches = (uidRuleConfig & ~uidMatch & sMaskDropIfUnset)
                  | (uidRuleConfig & uidMatch & sMaskDropIfSet);
-@@ -367,16 +392,30 @@ public class BpfNetMapsUtils {
+@@ -353,15 +378,30 @@ public class BpfNetMapsUtils {
       * @throws ServiceSpecificException in case of failure, with an error code indicating the
       *                                  cause of the failure.
       */
@@ -152,7 +150,7 @@ index 179b78d..3465ccb 100644
 +        if (dataSaverEnabledMap == null) {
 +            return false;
 +        }
- 
++
          try {
 -            return dataSaverEnabledMap.getValue(DATA_SAVER_ENABLED_KEY).val == DATA_SAVER_ENABLED;
 -        } catch (ErrnoException e) {
@@ -176,10 +174,10 @@ index 179b78d..3465ccb 100644
      }
  }
 diff --git a/service-t/src/com/android/server/net/NetworkStatsService.java b/service-t/src/com/android/server/net/NetworkStatsService.java
-index 1553bff..365aed4 100644
+index fa47a3ef9e663f2c327a2fe0204b0648a94dfb7c..25f0ab299378a788e3b4080bf0c4da58830e94a1 100644
 --- a/service-t/src/com/android/server/net/NetworkStatsService.java
 +++ b/service-t/src/com/android/server/net/NetworkStatsService.java
-@@ -678,13 +678,38 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -684,13 +684,38 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
          mInterfaceMapHelper = mDeps.makeBpfInterfaceMapHelper();
          try {
              mUidCounterSetMap = mDeps.getUidCounterSetMap();
@@ -220,27 +218,16 @@ index 1553bff..365aed4 100644
          }
          // To prevent any possible races, the flag is not allowed to change until rebooting.
          mSupportEventLogger = mDeps.supportEventLogger(mContext);
-@@ -702,13 +727,18 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
-                 mDeps.enabledBroadcastNetworkStatsUpdatedRateLimiting(mContext);
- 
-         mSkDestroyListener = mDeps.makeSkDestroyListener((message) -> {
-+            if (mCookieTagMap == null) return;
+@@ -711,6 +736,8 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+             mSkDestroyListener = null;
+         } else {
+             mSkDestroyListener = mDeps.makeSkDestroyListener((message) -> {
++                if (mCookieTagMap == null) return;
 +
-             final StructInetDiagSockId sockId = message.inetDiagMsg.id;
-+
-             try {
-                 mCookieTagMap.deleteEntry(new S64(sockId.cookie));
-             } catch (ErrnoException e) {
--                Log.e(TAG, "Failed to delete CookieTagMap entry for " + sockId.cookie  + ": " + e);
-+                Log.e(TAG, "Failed to delete CookieTagMap entry for "
-+                        + sockId.cookie + ": " + e);
-             }
-         }, mHandler);
-+
-         mHandler.post(mSkDestroyListener::start);
-     }
- 
-@@ -868,7 +898,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+                 final StructInetDiagSockId sockId = message.inetDiagMsg.id;
+                 try {
+                     mCookieTagMap.deleteEntry(new S64(sockId.cookie));
+@@ -879,7 +906,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
              try {
                  return new BpfMap<>(UID_COUNTERSET_MAP_PATH, S32.class, U8.class);
              } catch (ErrnoException e) {
@@ -249,7 +236,7 @@ index 1553bff..365aed4 100644
                  return null;
              }
          }
-@@ -879,7 +909,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -890,7 +917,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
                  return new BpfMap<>(COOKIE_TAG_MAP_PATH,
                          S64.class, CookieTagMapValue.class);
              } catch (ErrnoException e) {
@@ -258,7 +245,7 @@ index 1553bff..365aed4 100644
                  return null;
              }
          }
-@@ -889,7 +919,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -900,7 +927,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
              try {
                  return new BpfMap<>(STATS_MAP_A_PATH, StatsMapKey.class, StatsMapValue.class);
              } catch (ErrnoException e) {
@@ -267,7 +254,7 @@ index 1553bff..365aed4 100644
                  return null;
              }
          }
-@@ -899,7 +929,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -910,7 +937,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
              try {
                  return new BpfMap<>(STATS_MAP_B_PATH, StatsMapKey.class, StatsMapValue.class);
              } catch (ErrnoException e) {
@@ -276,7 +263,7 @@ index 1553bff..365aed4 100644
                  return null;
              }
          }
-@@ -910,7 +940,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
+@@ -921,7 +948,7 @@ public class NetworkStatsService extends INetworkStatsService.Stub {
                  return new BpfMap<>(APP_UID_STATS_MAP_PATH,
                          S32.class, StatsMapValue.class);
              } catch (ErrnoException e) {
@@ -285,6 +272,3 @@ index 1553bff..365aed4 100644
                  return null;
              }
          }
--- 
-2.43.0
-

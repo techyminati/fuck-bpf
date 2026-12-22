@@ -1,7 +1,7 @@
-From d06536afe487d431b39eb8e0552869b0d900df76 Mon Sep 17 00:00:00 2001
+From 4dd8923227219390ce45804a780b2b8216ddba57 Mon Sep 17 00:00:00 2001
 From: ChonDoit <thphantomblog@gmail.com>
 Date: Fri, 7 Oct 2022 02:43:21 +0000
-Subject: [PATCH 1/2] Support no-bpf usecase
+Subject: [PATCH] Support no-bpf usecase
 
 Change-Id: Ic759e2cfaf11705169a4a6b677b0e5aca26907b3
 ---
@@ -9,18 +9,15 @@ Change-Id: Ic759e2cfaf11705169a4a6b677b0e5aca26907b3
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/server/Controllers.cpp b/server/Controllers.cpp
-index 48d0c50..13538dd 100644
+index 8a2c3be3e198d24130c8bc1c46342f1ebe591a71..5c1d594b0b6573f7a4b64d5be15dd11c98c6ad49 100644
 --- a/server/Controllers.cpp
 +++ b/server/Controllers.cpp
-@@ -326,7 +326,7 @@ void Controllers::init() {
+@@ -335,7 +335,7 @@ void Controllers::init() {
          // As such simply exit netd.  This may crash loop the system, but by failing
          // to bootup we will trigger rollback and thus this offers us protection against
          // a mainline update breaking things.
--        exit(1);
-+        // exit(1);
+-        exit(2);
++        // exit(2);
      }
      gLog.info("Enabling bandwidth control: %" PRId64 "us", s.getTimeAndResetUs());
  
--- 
-2.34.1
-

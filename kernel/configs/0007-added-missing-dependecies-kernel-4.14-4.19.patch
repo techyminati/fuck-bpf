@@ -1,7 +1,7 @@
-From 5f11078952f126e594d8d7772bd1aab48e215c3f Mon Sep 17 00:00:00 2001
+From 052a1b6bc3a25311aee679905c34f239f8111c13 Mon Sep 17 00:00:00 2001
 From: dozeoff <dozeoff@dozeoff>
 Date: Sun, 8 Mar 2026 22:59:08 +0000
-Subject: [PATCH 7/7] added missing dependecies kernel 4.14/4.19
+Subject: [PATCH] added missing dependecies kernel 4.14/4.19
 
 Change-Id: I11a83eed425ef4f2ea284f0cc80625d117044cbf
 ---
@@ -41,7 +41,7 @@ Change-Id: I11a83eed425ef4f2ea284f0cc80625d117044cbf
  create mode 100644 r/android-4.19/non_debuggable.config
 
 diff --git a/Android.bp b/Android.bp
-index 1390cc2..6a1672f 100644
+index 1390cc29bcb385dc69fb2d603150e3ed6854cc2c..6a1672f8967750165d40db773542bb4d45aa34ad 100644
 --- a/Android.bp
 +++ b/Android.bp
 @@ -35,3 +35,5 @@ filegroup {
@@ -52,7 +52,7 @@ index 1390cc2..6a1672f 100644
 +
 diff --git a/r/android-4.14/Android.bp b/r/android-4.14/Android.bp
 new file mode 100644
-index 0000000..f6089bd
+index 0000000000000000000000000000000000000000..f6089bdfb524b6efaae0d84a5d524df7ff584d43
 --- /dev/null
 +++ b/r/android-4.14/Android.bp
 @@ -0,0 +1,30 @@
@@ -88,7 +88,7 @@ index 0000000..f6089bd
 +}
 diff --git a/r/android-4.14/android-base-conditional.xml b/r/android-4.14/android-base-conditional.xml
 new file mode 100644
-index 0000000..5812269
+index 0000000000000000000000000000000000000000..5812269ccd3d6012539074ad9b3c368426df881d
 --- /dev/null
 +++ b/r/android-4.14/android-base-conditional.xml
 @@ -0,0 +1,150 @@
@@ -244,7 +244,7 @@ index 0000000..5812269
 +</group>
 diff --git a/r/android-4.14/android-base.config b/r/android-4.14/android-base.config
 new file mode 100644
-index 0000000..dbb6e9d
+index 0000000000000000000000000000000000000000..dbb6e9d997437bc979d9e09d98532c74689b1f20
 --- /dev/null
 +++ b/r/android-4.14/android-base.config
 @@ -0,0 +1,258 @@
@@ -508,7 +508,7 @@ index 0000000..dbb6e9d
 +CONFIG_XFRM_USER=y
 diff --git a/r/android-4.14/android-recommended-arm.config b/r/android-4.14/android-recommended-arm.config
 new file mode 100644
-index 0000000..1ff0342
+index 0000000000000000000000000000000000000000..1ff0342423a147f9e75a784d34fa7c8e7414dfb1
 --- /dev/null
 +++ b/r/android-4.14/android-recommended-arm.config
 @@ -0,0 +1,6 @@
@@ -520,7 +520,7 @@ index 0000000..1ff0342
 +CONFIG_NEON=y
 diff --git a/r/android-4.14/android-recommended-arm64.config b/r/android-4.14/android-recommended-arm64.config
 new file mode 100644
-index 0000000..16ec836
+index 0000000000000000000000000000000000000000..16ec836f60dce83d684c89a77a0e14dbd3d995db
 --- /dev/null
 +++ b/r/android-4.14/android-recommended-arm64.config
 @@ -0,0 +1,7 @@
@@ -533,7 +533,7 @@ index 0000000..16ec836
 +CONFIG_RELOCATABLE=y
 diff --git a/r/android-4.14/android-recommended-x86.config b/r/android-4.14/android-recommended-x86.config
 new file mode 100644
-index 0000000..0388b3f
+index 0000000000000000000000000000000000000000..0388b3fc37cd4a6c81f46be190c515436ba34460
 --- /dev/null
 +++ b/r/android-4.14/android-recommended-x86.config
 @@ -0,0 +1,5 @@
@@ -544,7 +544,7 @@ index 0000000..0388b3f
 +CONFIG_RELOCATABLE=y
 diff --git a/r/android-4.14/android-recommended.config b/r/android-4.14/android-recommended.config
 new file mode 100644
-index 0000000..95b2803
+index 0000000000000000000000000000000000000000..95b2803df0cb6a108bfaf66c13cc7615b2ea749e
 --- /dev/null
 +++ b/r/android-4.14/android-recommended.config
 @@ -0,0 +1,132 @@
@@ -682,7 +682,7 @@ index 0000000..95b2803
 +CONFIG_VFAT_FS=y
 diff --git a/r/android-4.14/non_debuggable.config b/r/android-4.14/non_debuggable.config
 new file mode 100644
-index 0000000..71b51bf
+index 0000000000000000000000000000000000000000..71b51bff3a20a68ccdc39214d799525f4a058556
 --- /dev/null
 +++ b/r/android-4.14/non_debuggable.config
 @@ -0,0 +1,2 @@
@@ -690,7 +690,7 @@ index 0000000..71b51bf
 +# CONFIG_DEBUG_FS is not set
 diff --git a/r/android-4.19/Android.bp b/r/android-4.19/Android.bp
 new file mode 100644
-index 0000000..1583ab0
+index 0000000000000000000000000000000000000000..1583ab08d41bcea0aad9fbe40e19b4646ba12139
 --- /dev/null
 +++ b/r/android-4.19/Android.bp
 @@ -0,0 +1,30 @@
@@ -726,7 +726,7 @@ index 0000000..1583ab0
 +}
 diff --git a/r/android-4.19/android-base-conditional.xml b/r/android-4.19/android-base-conditional.xml
 new file mode 100644
-index 0000000..24e2b47
+index 0000000000000000000000000000000000000000..24e2b47b5ff4a517d367437d9ede41e4e5478c16
 --- /dev/null
 +++ b/r/android-4.19/android-base-conditional.xml
 @@ -0,0 +1,146 @@
@@ -878,7 +878,7 @@ index 0000000..24e2b47
 +</group>
 diff --git a/r/android-4.19/android-base.config b/r/android-4.19/android-base.config
 new file mode 100644
-index 0000000..d2bb2ad
+index 0000000000000000000000000000000000000000..d2bb2adad0814af31099f16cbf14fb60b607f625
 --- /dev/null
 +++ b/r/android-4.19/android-base.config
 @@ -0,0 +1,259 @@
@@ -1143,7 +1143,7 @@ index 0000000..d2bb2ad
 +CONFIG_XFRM_USER=y
 diff --git a/r/android-4.19/android-recommended-arm.config b/r/android-4.19/android-recommended-arm.config
 new file mode 100644
-index 0000000..1ff0342
+index 0000000000000000000000000000000000000000..1ff0342423a147f9e75a784d34fa7c8e7414dfb1
 --- /dev/null
 +++ b/r/android-4.19/android-recommended-arm.config
 @@ -0,0 +1,6 @@
@@ -1155,7 +1155,7 @@ index 0000000..1ff0342
 +CONFIG_NEON=y
 diff --git a/r/android-4.19/android-recommended-arm64.config b/r/android-4.19/android-recommended-arm64.config
 new file mode 100644
-index 0000000..16ec836
+index 0000000000000000000000000000000000000000..16ec836f60dce83d684c89a77a0e14dbd3d995db
 --- /dev/null
 +++ b/r/android-4.19/android-recommended-arm64.config
 @@ -0,0 +1,7 @@
@@ -1168,7 +1168,7 @@ index 0000000..16ec836
 +CONFIG_RELOCATABLE=y
 diff --git a/r/android-4.19/android-recommended-x86.config b/r/android-4.19/android-recommended-x86.config
 new file mode 100644
-index 0000000..0388b3f
+index 0000000000000000000000000000000000000000..0388b3fc37cd4a6c81f46be190c515436ba34460
 --- /dev/null
 +++ b/r/android-4.19/android-recommended-x86.config
 @@ -0,0 +1,5 @@
@@ -1179,7 +1179,7 @@ index 0000000..0388b3f
 +CONFIG_RELOCATABLE=y
 diff --git a/r/android-4.19/android-recommended.config b/r/android-4.19/android-recommended.config
 new file mode 100644
-index 0000000..e47684c
+index 0000000000000000000000000000000000000000..e47684c17bb2143397bad91bed94c253bd841a21
 --- /dev/null
 +++ b/r/android-4.19/android-recommended.config
 @@ -0,0 +1,130 @@
@@ -1315,12 +1315,9 @@ index 0000000..e47684c
 +CONFIG_VFAT_FS=y
 diff --git a/r/android-4.19/non_debuggable.config b/r/android-4.19/non_debuggable.config
 new file mode 100644
-index 0000000..71b51bf
+index 0000000000000000000000000000000000000000..71b51bff3a20a68ccdc39214d799525f4a058556
 --- /dev/null
 +++ b/r/android-4.19/non_debuggable.config
 @@ -0,0 +1,2 @@
 +#  KEEP ALPHABETICALLY SORTED
 +# CONFIG_DEBUG_FS is not set
--- 
-2.34.1
-

@@ -1,4 +1,4 @@
-From 5cbee1431fcd7e0b0174e0bea22a11145f1cf592 Mon Sep 17 00:00:00 2001
+From 8a9ac42fc500416798f36b838d8f9426cf392d63 Mon Sep 17 00:00:00 2001
 From: Michael Bestas <mikeioannina@gmail.com>
 Date: Fri, 14 Jun 2024 18:51:31 +0300
 Subject: [PATCH] Revert "vold: remove session keyring workaround for old
@@ -17,10 +17,10 @@ Change-Id: I025911c9cb033d8021e6f23c005ce546411b1472
  4 files changed, 153 insertions(+)
 
 diff --git a/Android.bp b/Android.bp
-index 4cb2f535..d8baf612 100644
+index 8dae77945788b6c5cae1c69063721fa676fe66a2..0a457c827ac753642a8fead9a93012028d4c93ee 100644
 --- a/Android.bp
 +++ b/Android.bp
-@@ -63,6 +63,7 @@ cc_defaults {
+@@ -64,6 +64,7 @@ cc_defaults {
          "libincfs",
          "libhidlbase",
          "libkeymint_support",
@@ -29,10 +29,10 @@ index 4cb2f535..d8baf612 100644
          "liblogwrap",
          "libselinux",
 diff --git a/FsCrypt.cpp b/FsCrypt.cpp
-index 2c90f95f..da9c0f13 100644
+index 3055aea691e6e07246300a743e65748eb36dac0e..7cfb79ed91994bd771a91ab4ff72e863a468dbae 100644
 --- a/FsCrypt.cpp
 +++ b/FsCrypt.cpp
-@@ -49,6 +49,7 @@
+@@ -46,6 +46,7 @@
  #include <cutils/properties.h>
  
  #include <fscrypt/fscrypt.h>
@@ -40,7 +40,7 @@ index 2c90f95f..da9c0f13 100644
  #include <libdm/dm.h>
  
  #include <android-base/file.h>
-@@ -74,6 +75,7 @@ using android::vold::retrieveOrGenerateKey;
+@@ -79,6 +80,7 @@ using android::vold::retrieveOrGenerateKey;
  using android::vold::SetDefaultAcl;
  using android::vold::SetQuotaInherit;
  using android::vold::SetQuotaProjectId;
@@ -48,7 +48,7 @@ index 2c90f95f..da9c0f13 100644
  using namespace android::fscrypt;
  using namespace android::dm;
  
-@@ -689,6 +691,27 @@ bool fscrypt_create_user_keys(userid_t user_id, bool ephemeral) {
+@@ -702,6 +704,27 @@ bool fscrypt_create_user_keys(userid_t user_id, bool ephemeral) {
      return true;
  }
  
@@ -76,7 +76,7 @@ index 2c90f95f..da9c0f13 100644
  // Evicts all the user's keys of one type from all volumes (internal and adoptable).
  // This evicts either CE keys or DE keys, depending on which map is passed.
  static bool evict_user_keys(std::map<userid_t, UserPolicies>& policy_map, userid_t user_id) {
-@@ -701,6 +724,7 @@ static bool evict_user_keys(std::map<userid_t, UserPolicies>& policy_map, userid
+@@ -714,6 +737,7 @@ static bool evict_user_keys(std::map<userid_t, UserPolicies>& policy_map, userid
              success &= android::vold::evictKey(BuildDataPath(volume_uuid), policy);
          }
          policy_map.erase(it);
@@ -85,19 +85,19 @@ index 2c90f95f..da9c0f13 100644
      return success;
  }
 diff --git a/KeyUtil.cpp b/KeyUtil.cpp
-index 6d965418..25115142 100644
+index b13e4cdfca98262af05d1d9e5525de353090c909..3d8cc6f178a0b1327e52533bfa626b88b9eb8952 100644
 --- a/KeyUtil.cpp
 +++ b/KeyUtil.cpp
-@@ -28,6 +28,7 @@
+@@ -29,6 +29,7 @@
  
  #include <android-base/file.h>
  #include <android-base/logging.h>
 +#include <keyutils.h>
  
  #include "KeyStorage.h"
- #include "Utils.h"
-@@ -74,6 +75,39 @@ bool generateStorageKey(const KeyGeneration& gen, KeyBuffer* key) {
-     }
+ #include "Keystore.h"
+@@ -198,6 +199,39 @@ bool prepareKeyForUse(const KeyBuffer& lt_key, KeyType type, KeyBuffer* kernel_k
+     return false;
  }
  
 +static bool isFsKeyringSupportedImpl() {
@@ -136,7 +136,7 @@ index 6d965418..25115142 100644
  // Get raw keyref - used to make keyname and to pass to ioctl
  static std::string generateKeyRef(const uint8_t* key, int length) {
      SHA512_CTX c;
-@@ -93,6 +127,20 @@ static std::string generateKeyRef(const uint8_t* key, int length) {
+@@ -217,6 +251,20 @@ static std::string generateKeyRef(const uint8_t* key, int length) {
      return std::string((char*)key_ref2, FSCRYPT_KEY_DESCRIPTOR_SIZE);
  }
  
@@ -157,7 +157,7 @@ index 6d965418..25115142 100644
  static std::string keyrefstring(const std::string& raw_ref) {
      std::ostringstream o;
      for (unsigned char i : raw_ref) {
-@@ -101,6 +149,44 @@ static std::string keyrefstring(const std::string& raw_ref) {
+@@ -225,6 +273,44 @@ static std::string keyrefstring(const std::string& raw_ref) {
      return o.str();
  }
  
@@ -202,17 +202,17 @@ index 6d965418..25115142 100644
  // Build a struct fscrypt_key_specifier for use in the key management ioctls.
  static bool buildKeySpecifier(fscrypt_key_specifier* spec, const EncryptionPolicy& policy) {
      switch (policy.options.version) {
-@@ -151,6 +237,9 @@ bool installKey(const std::string& mountpoint, const EncryptionOptions& options,
-             } else {
-                 policy->key_raw_ref = generateKeyRef((const uint8_t*)key.data(), key.size());
-             }
+@@ -268,6 +354,9 @@ bool installKey(const std::string& mountpoint, const EncryptionOptions& options,
+             // "descriptor", which must be provided by userspace.  We use the
+             // first 8 bytes from the double SHA-512 of the key itself.
+             policy->key_raw_ref = generateKeyRef((const uint8_t*)key.data(), key.size());
 +            if (!isFsKeyringSupported()) {
 +                return installKeyLegacy(key, policy->key_raw_ref);
 +            }
              if (!buildKeySpecifier(&arg->key_spec, *policy)) {
                  return false;
              }
-@@ -194,6 +283,29 @@ bool installKey(const std::string& mountpoint, const EncryptionOptions& options,
+@@ -327,6 +416,29 @@ bool installKey(const std::string& mountpoint, const EncryptionOptions& options,
      return true;
  }
  
@@ -242,7 +242,7 @@ index 6d965418..25115142 100644
  static void waitForBusyFiles(const struct fscrypt_key_specifier key_spec, const std::string ref,
                               const std::string mountpoint) {
      android::base::unique_fd fd(open(mountpoint.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC));
-@@ -254,6 +366,9 @@ static void waitForBusyFiles(const struct fscrypt_key_specifier key_spec, const
+@@ -387,6 +499,9 @@ static void waitForBusyFiles(const struct fscrypt_key_specifier key_spec, const
  
  bool evictKey(const std::string& mountpoint, const EncryptionPolicy& policy) {
      const std::lock_guard<std::mutex> lock(fscrypt_keyring_mutex);
@@ -253,12 +253,12 @@ index 6d965418..25115142 100644
      android::base::unique_fd fd(open(mountpoint.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC));
      if (fd == -1) {
 diff --git a/KeyUtil.h b/KeyUtil.h
-index cc1a1f98..17a234e6 100644
+index 04f6c9442308bae41d8361894a3d09b7161dcb11..463f5cc83183f762dc9e658d9e89c7873bf47d67 100644
 --- a/KeyUtil.h
 +++ b/KeyUtil.h
-@@ -43,15 +43,28 @@ bool generateStorageKey(const KeyGeneration& gen, KeyBuffer* key);
- // be generated.
- const KeyGeneration neverGen();
+@@ -52,15 +52,28 @@ const KeyGeneration neverGen();
+ bool prepareKeyForUse(const KeyBuffer& lt_key, android::fscrypt::KeyType type,
+                       KeyBuffer* kernel_key);
  
 +bool isFsKeyringSupported(void);
 +

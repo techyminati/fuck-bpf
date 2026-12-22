@@ -1,0 +1,57 @@
+From c653baf539bcf0384e0709f40d5d9abffb437321 Mon Sep 17 00:00:00 2001
+From: Tashfin Shakeer Rhythm <tashfinshakeerrhythm@gmail.com>
+Date: Fri, 9 Jan 2026 06:18:25 +0000
+Subject: [PATCH] sysmeminfo: Skip per process GPU memory usage trace if
+ disabled in kernel
+
+We do not need this per process GPU memory usage tracing debug cruft that relies
+on BPF check to retrieve RO map of the gpu mem file. Failing to get the gpu mem
+file created by tracepoints in kernel results in the following crash and soft
+reboots the device:
+
+This is not efficient at all. If CONFIG_TRACE_GPU_MEM which depends on
+CONFIG_TRACEPOINTS is not enabled in kernel, then map_gpuMem_gpu_mem_total_map
+will not be generated. Instead of crashing the system, just bail out if the file
+does not exist.
+
+Change-Id: I5343a136e40c34e70edc1d75719beaed74c9119f
+Signed-off-by: Tashfin Shakeer Rhythm <tashfinshakeerrhythm@gmail.com>
+Signed-off-by: Frost <frost.github@proton.me>
+[android-17.0.0_r2: re-contexted, crash log trimmed]
+---
+ sysmeminfo.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/sysmeminfo.cpp b/sysmeminfo.cpp
+index eb4fb33c999cc20da0199ef75fa147213daa9d2d..af4812370a1531f14a68266ee13511fcf2d7dd13 100644
+--- a/sysmeminfo.cpp
++++ b/sysmeminfo.cpp
+@@ -443,6 +443,12 @@ bool ReadPerProcessGpuMem([[maybe_unused]] std::unordered_map<uint32_t, uint64_t
+ #if defined(__ANDROID__) && !defined(__ANDROID_APEX__) && !defined(__ANDROID_VNDK__)
+     static constexpr const char kBpfGpuMemTotalMap[] = "/sys/fs/bpf/map_gpuMem_gpu_mem_total_map";
+ 
++    // The BpfMapRO constructor abort()s if the map does not exist.
++    if (access(kBpfGpuMemTotalMap, F_OK) != 0) {
++        LOG(ERROR) << "ReadPerProcessGpuMem: GpuMem tracing is disabled in kernel. Skipping!";
++        return false;
++    }
++
+     // Use the read-only wrapper BpfMapRO to properly retrieve the read-only map.
+     auto map = bpf::BpfMapRO<uint64_t, uint64_t>(kBpfGpuMemTotalMap);
+     if (!map.isValid()) {
+@@ -492,6 +498,12 @@ bool ReadProcessGpuUsageKb([[maybe_unused]] uint32_t pid, [[maybe_unused]] uint3
+ #if defined(__ANDROID__) && !defined(__ANDROID_APEX__) && !defined(__ANDROID_VNDK__)
+     static constexpr const char kBpfGpuMemTotalMap[] = "/sys/fs/bpf/map_gpuMem_gpu_mem_total_map";
+ 
++    // The BpfMapRO constructor abort()s if the map does not exist.
++    if (access(kBpfGpuMemTotalMap, F_OK) != 0) {
++        LOG(ERROR) << "ReadProcessGpuUsageKb: GpuMem tracing is disabled in kernel. Skipping!";
++        return false;
++    }
++
+     uint64_t gpu_mem;
+ 
+     // BPF Key [32-bits GPU ID | 32-bits PID]
+-- 
+2.46.0
+

@@ -1,42 +1,86 @@
-From 43efebe0de67954fe69f9353b993036d519af9cf Mon Sep 17 00:00:00 2001
+From f7e9f9eab9b3a4b6e13cdb163b5312044019238e Mon Sep 17 00:00:00 2001
 From: Pierre-Hugues Husson <phh@phh.me>
 Date: Mon, 16 Jun 2025 16:21:55 -0400
-Subject: [PATCH 5/8] Some additional handling of bpf-less device
+Subject: [PATCH] Some additional handling of bpf-less device
 
 Change-Id: I7360ef049fd57d0f27a4579719b7ec05bba971b0
+
+[android-17.0.0_r2: cover all local network access maps]
 ---
- service/src/com/android/server/BpfNetMaps.java | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
+ service/src/com/android/server/BpfNetMaps.java | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
 
 diff --git a/service/src/com/android/server/BpfNetMaps.java b/service/src/com/android/server/BpfNetMaps.java
-index 3bf8dc3770c..423b50e8edb 100644
+index 31dc148f6f7840f6f2ab82c0212d1ac4d9bd3253..1ed56c002c0b076f4b1eec25b1198893a54791a7 100644
 --- a/service/src/com/android/server/BpfNetMaps.java
 +++ b/service/src/com/android/server/BpfNetMaps.java
-@@ -915,6 +915,7 @@ public class BpfNetMaps {
+@@ -757,6 +757,13 @@ public class BpfNetMaps {
+         }
+     }
+ 
++    private static boolean hasLocalNetMaps() {
++        synchronized (sLocalNetAccessLock) {
++            return sLocalNetAccessMap != null && sLocalNetUidHostAllowlistMap != null
++                    && sLocalNetCacheGenerationIdMap != null;
++        }
++    }
++
+     private void removeRule(final int uid, final long match, final String caller) {
+         try {
+             synchronized (sUidOwnerMap) {
+@@ -1457,6 +1464,7 @@ public class BpfNetMaps {
              final InetAddress address, final int protocol, final int remotePort,
              final boolean isAllowed) {
          throwIfPre25Q2("addLocalNetAccess is not available on pre-B devices");
-+        if (sLocalNetAccessMap == null) return;
++        if (!hasLocalNetMaps()) return;
          if (iface == null) {
              Log.e(TAG, "Null iface, skip addLocalNetAccess for " + address);
              return;
-@@ -952,6 +953,7 @@ public class BpfNetMaps {
+@@ -1493,6 +1501,7 @@ public class BpfNetMaps {
      public void removeLocalNetAccess(final int lpmBitlen, @Nullable final String iface,
              final InetAddress address, final int protocol, final int remotePort) {
          throwIfPre25Q2("removeLocalNetAccess is not available on pre-B devices");
-+        if (sLocalNetAccessMap == null) return;
++        if (!hasLocalNetMaps()) return;
          final int ifIndex;
          if (iface == null) {
              ifIndex = 0;
-@@ -1067,7 +1069,7 @@ public class BpfNetMaps {
-     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-     public int getNetPermForUid(final int uid) {
-         final int appId = UserHandle.getAppId(uid);
--        if (sUidPermissionMap == null) return PERMISSION_INTERNET;
-+        if (sUidPermissionMap == null) return TRAFFIC_PERMISSION_INTERNET;
-         try {
-             // Key of uid permission map is appId
-             // TODO: Rename map name
--- 
-2.34.1
-
+@@ -1533,6 +1542,7 @@ public class BpfNetMaps {
+     public boolean getLocalNetAccess(final int lpmBitlen, @Nullable final String iface,
+             final InetAddress address, final int protocol, final int remotePort) {
+         throwIfPre25Q2("getLocalNetAccess is not available on pre-B devices");
++        if (!hasLocalNetMaps()) return true;
+         final int ifIndex;
+         if (iface == null) {
+             ifIndex = 0;
+@@ -1602,6 +1612,7 @@ public class BpfNetMaps {
+     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+     public void addLocalNetUidAccess(final int uid, @NonNull final String iface) {
+         throwIfPre25Q2("addLocalNetUidAccess is not available on pre-B devices");
++        if (!hasLocalNetMaps()) return;
+         int ifIndex = mInterfaceTracker.getInterfaceIndex(iface);
+         if (ifIndex == 0) {
+             Log.e(TAG, "Failed to get if index, skip addLocalNetUidAccess for uid: " + uid
+@@ -1623,6 +1634,7 @@ public class BpfNetMaps {
+     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+     public void removeLocalNetUidAccess(final int uid, @NonNull final String iface) {
+         throwIfPre25Q2("removeLocalNetUidAccess is not available on pre-B devices");
++        if (!hasLocalNetMaps()) return;
+         final int ifIndex = mInterfaceTracker.getInterfaceIndex(iface);
+         if (ifIndex == 0) {
+             Log.e(TAG, "Failed to get if index, skip removeLocalNetUidAccess for uid: " + uid
+@@ -1650,6 +1662,7 @@ public class BpfNetMaps {
+     public void addLocalNetUidHostAccess(final int uid, final int ifIndex,
+             @NonNull final InetAddress address) {
+         throwIfPre25Q2("addLocalNetUidHostAccess is not available on pre-B devices");
++        if (!hasLocalNetMaps()) return;
+         final LocalNetUidHostAllowlistKey key = new LocalNetUidHostAllowlistKey(
+                 uid, ifIndex, address);
+         synchronized (sLocalNetAccessLock) {
+@@ -1665,6 +1678,7 @@ public class BpfNetMaps {
+     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+     public void removeLocalNetHostAllowlistForInterface(final int ifIndex) {
+         throwIfPre25Q2("removeLocalNetHostAllowlistForInterface is not available on pre-B devices");
++        if (!hasLocalNetMaps()) return;
+         synchronized (sLocalNetAccessLock) {
+             incrementLnpGenerationId(true);
+             try {

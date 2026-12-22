@@ -1,7 +1,7 @@
-From 06c023e9928d53ef6a61005700056a72a0592607 Mon Sep 17 00:00:00 2001
+From 1ec4a80b3a635162d08bd29c32686cb8a3dcbb55 Mon Sep 17 00:00:00 2001
 From: oberdfr <alebennella@gmail.com>
 Date: Wed, 18 Feb 2026 19:00:54 +0100
-Subject: [PATCH 2/4] make vendorBpfLoader return
+Subject: [PATCH] make vendorBpfLoader return
 
 Change-Id: Idc07383d28228f5bf78e299f457ac72834a236e8
 ---
@@ -9,7 +9,7 @@ Change-Id: Idc07383d28228f5bf78e299f457ac72834a236e8
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/loader/include/libbpf_android.h b/loader/include/libbpf_android.h
-index 706c0e8..dfe9469 100644
+index 706c0e8671f98a03d6b20033426b984037468dcd..d5a25bd25dc136b66ae0ee0ade27161d7e0eb150 100644
 --- a/loader/include/libbpf_android.h
 +++ b/loader/include/libbpf_android.h
 @@ -19,6 +19,6 @@
@@ -17,9 +17,6 @@ index 706c0e8..dfe9469 100644
  // The C++ portion of the BpfLoader is exposed as a terminal function.
  #ifdef __cplusplus
 -extern "C" __noreturn
-+extern "C" 
++extern "C"
  #endif
  void vendorBpfLoader();
--- 
-2.46.0
-
